@@ -73,7 +73,20 @@ class PeminjamanController extends Controller
     public function index()
     {
         abort_unless(auth()->user()->isMahasiswa(), 403);
-        $peminjaman = Peminjaman::all();
+        
+        // Get current user's mahasiswa record
+        $userEmail = auth()->user()->email;
+        $mahasiswa = Mahasiswa::where('email', $userEmail)->first();
+        
+        if ($mahasiswa) {
+            $peminjaman = Peminjaman::where('mahasiswa_id', $mahasiswa->id)
+                                    ->orderBy('created_at', 'desc')
+                                    ->with(['barang'])
+                                    ->get();
+        } else {
+            $peminjaman = collect();
+        }
+        
         return view('peminjaman.index', compact('peminjaman'));
     }
 
@@ -81,7 +94,12 @@ class PeminjamanController extends Controller
     public function show($id)
     {
         abort_unless(auth()->user()->isMahasiswa(), 403);
-        $peminjaman = Peminjaman::findOrFail($id);
+        $peminjaman = Peminjaman::with(['mahasiswa', 'barang'])->findOrFail($id);
+        
+        // Verify ownership
+        $userEmail = auth()->user()->email;
+        abort_unless($peminjaman->mahasiswa->email === $userEmail, 403);
+        
         return view('peminjaman.show', compact('peminjaman'));
     }
 
@@ -89,7 +107,12 @@ class PeminjamanController extends Controller
     public function print($id)
     {
         abort_unless(auth()->user()->isMahasiswa(), 403);
-        $peminjaman = Peminjaman::findOrFail($id);
+        $peminjaman = Peminjaman::with(['mahasiswa', 'barang'])->findOrFail($id);
+        
+        // Verify ownership
+        $userEmail = auth()->user()->email;
+        abort_unless($peminjaman->mahasiswa->email === $userEmail, 403);
+        
         return view('peminjaman.print', compact('peminjaman'));
     }
 }

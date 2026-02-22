@@ -113,8 +113,18 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('mahasiswa.peminjaman.index') }}">
+                                <a class="nav-link position-relative" href="{{ route('mahasiswa.peminjaman.index') }}">
                                     <i class="fas fa-history"></i> Riwayat
+                                    @php
+                                        $unreadCount = Auth::user()->unreadNotifications()
+                                            ->where('type', 'like', '%Peminjaman%')
+                                            ->count();
+                                    @endphp
+                                    @if($unreadCount > 0)
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                            {{ $unreadCount }}
+                                        </span>
+                                    @endif
                                 </a>
                             </li>
                         @elseif (Auth::user()->isStaff())
@@ -171,6 +181,9 @@
             </div>
         </div>
     </nav>
+
+    <!-- Toast Notifications -->
+    @include('components.toast-notification')
 
     <!-- Main Content -->
     <main class="py-4">

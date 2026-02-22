@@ -39,6 +39,14 @@ Route::prefix('auth')->name('auth.')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 });
 
+// ========== NOTIFICATION ROUTES ==========
+Route::middleware('auth')->group(function () {
+    Route::post('notifications/{id}/mark-as-read', function ($id) {
+        auth()->user()->notifications()->find($id)?->markAsRead();
+        return back();
+    })->name('notifications.mark-as-read');
+});
+
 // ========== MAHASISWA ROUTES ==========
 Route::prefix('mahasiswa')->name('mahasiswa.')->middleware('auth')->group(function () {
     Route::get('dashboard', [MahasiswaDashboardController::class, 'dashboard'])->name('dashboard');
